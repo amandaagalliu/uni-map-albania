@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Universitetet në Shqipëri</title>
+    <style>
+        body {
+            margin: 0;
+            display: flex;
+            font-family: Arial;
+        }
+        #map {
+            height: 100vh;
+            width: 75%;
+        }
+        #panel {
+            width: 25%;
+            padding: 15px;
+            background: #f4f4f4;
+        }
+        button {
+            margin: 5px 0;
+            width: 100%;
+            padding: 10px;
+        }
+    </style>
+</head>
+<body>
+
+<div id="map"></div>
+
+<div id="panel">
+    <h3>Kontrolli i Marker-ave</h3>
+    
+    <button onclick="changeIcons()">Ndrysho ikonën</button>
+    <button onclick="changeLabels()">Ndrysho label</button>
+    <button onclick="toggleBounce()">Bounce animation</button>
+    <button onclick="locateUser()">Gjej pozicionin tim</button>
+</div>
+
+<script>
+let map;
+let markers = [];
+let bounceOn = false;
+
+const universities = [
+    {
+        name: "Universiteti i Tiranës",
+        city: "Tiranë",
+        website: "https://unitir.edu.al",
+        position: { lat: 41.3275, lng: 19.8187 },
+        label: "U1"
+    },
+    {
+        name: "Universiteti Politeknik i Tiranës",
+        city: "Tiranë",
+        website: "https://upt.edu.al",
+        position: { lat: 41.3188, lng: 19.8214 },
+        label: "U2"
+    },
+    {
+        name: "Universiteti i Shkodrës",
+        city: "Shkodër",
+        website: "https://unishk.edu.al",
+        position: { lat: 42.0683, lng: 19.5126 },
+        label: "U3"
+    },
+    {
+        name: "Universiteti i Vlorës",
+        city: "Vlorë",
+        website: "https://univlora.edu.al",
+        position: { lat: 40.4661, lng: 19.4914 },
+        label: "U4"
+    }
+];
+
+function initMap() {
+    map = new google.maps.Map(document.getElementById("map"), {
+        zoom: 7,
+        center: { lat: 41.3275, lng: 19.8187 }
+    });
+
+    universities.forEach((uni, index) => {
+        const marker = new google.maps.Marker({
+            position: uni.position,
+            map: map,
+            label: uni.label
+        });
+
+        const infoWindow = new google.maps.InfoWindow({
+            content: `
+                <b>${uni.name}</b><br>
+                Qyteti: ${uni.city}<br>
+                <a href="${uni.website}" target="_blank">Website</a>
+            `
+        });
+
+        marker.addListener("click", () => {
+            infoWindow.open(map, marker);
+        });
+
+        markers.push(marker);
+    });
+}
+
+// ------------------
+// Panel Functions
+// ------------------
+
+function changeIcons() {
+    markers.forEach(marker => {
+        marker.setIcon("https://maps.google.com/mapfiles/ms/icons/green-dot.png");
+    });
+}
+
+function changeLabels() {
+    markers.forEach((marker, i) => {
+        marker.setLabel("Uni" + (i + 1));
+    });
+}
+
+function toggleBounce() {
+    bounceOn = !bounceOn;
+
+    markers.forEach(marker => {
+        marker.setAnimation(
+            bounceOn ? google.maps.Animation.BOUNCE : null
+        );
+    });
+}
+
+// ------------------
+// Geolocation
+// ------------------
+
+function locateUser() {
+    if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(position => {
+            const userPos = {
+                lat: position.coords.latitude,
+                lng: position.coords.longitude
+            };
+
+            new google.maps.Marker({
+                position: userPos,
+                map: map,
+                title: "Pozicioni juaj"
+            });
+
+            map.setCenter(userPos);
+            map.setZoom(10);
+        });
+    } else {
+        alert("Geolocation nuk suportohet.");
+    }
+}
+</script>
+
+<script async
+src="https://maps.googleapis.com/maps/api/js?key=AIzaSyB19v2UcArNlHZv9PdliH2rPaRGkFyqiKk&callback=initMap">
+</script>
+
+</body>
+</html>
